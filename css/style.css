@@ -1,0 +1,759 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   1. 変数定義・リセット・基本設定
+   ========================================================================== */
+:root {
+  --color-primary: #1b365d;       /* 信頼感のあるディープネイビー */
+  --color-primary-light: #2c4d7d;
+  --color-accent: #1e6049;        /* 落ち着いたダークグリーン（CTA・強調用） */
+  --color-accent-hover: #164937;
+  --color-bg: #f8f9fa;            /* 目に優しいオフホワイト背景 */
+  --color-surface: #ffffff;       /* カード・コンテンツ背景 */
+  --color-text: #22252a;          /* 本文テキスト */
+  --color-text-muted: #5a626a;    /* 補足・メタ情報テキスト */
+  --color-border: #dde2e7;        /* 境界線 */
+  --color-badge-wait: #e9ecef;    /* 準備中バッジ背景 */
+  --color-badge-open: #e6f2ed;    /* 公開中バッジ背景 */
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  --container-width: 880px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-sm: 0 2px 6px rgba(27, 54, 93, 0.06);
+  --shadow-md: 0 4px 14px rgba(27, 54, 93, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+a:hover {
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   2. レイアウト・共通コンテナ
+   ========================================================================== */
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.section {
+  padding: 48px 0;
+}
+
+.section-alt {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.4;
+}
+
+.section-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   3. 共通ヘッダー・フッター（js/common.js により描画）
+   ========================================================================== */
+.site-header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  gap: 12px;
+}
+
+.site-logo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.3;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.site-nav a {
+  color: var(--color-text);
+  padding: 6px 8px;
+}
+
+.site-nav a.nav-book-btn {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.site-footer {
+  background-color: #15263e;
+  color: #d8e0ea;
+  padding: 40px 0 32px;
+  font-size: 0.85rem;
+}
+
+.footer-disclaimer {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-left: 3px solid #6fa38e;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+  line-height: 1.65;
+  color: #eef2f7;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.footer-links a {
+  color: #b8c7d9;
+}
+
+.footer-copy {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #8fa3bd;
+}
+
+/* ==========================================================================
+   4. ボタンコンポーネント（全ページ・個別ツール共通）
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.4;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-light);
+  opacity: 1;
+}
+
+.btn-accent {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(30, 96, 73, 0.25);
+}
+
+.btn-accent:hover {
+  background-color: var(--color-accent-hover);
+  opacity: 1;
+}
+
+.btn-outline {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.btn-block {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ==========================================================================
+   5. ヒーローエリア（index.html）
+   ========================================================================== */
+.hero {
+  background: linear-gradient(180deg, #eef3f8 0%, var(--color-bg) 100%);
+  padding: 44px 0 40px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero-tag {
+  display: inline-block;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  margin: 0 0 16px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.4;
+}
+
+.hero-lead {
+  margin: 0 0 24px;
+  font-size: 0.98rem;
+  color: var(--color-text);
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   6. 投資分析ツール一覧グリッド（index.html）
+   ========================================================================== */
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.tool-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.tool-card.is-ready {
+  border-top: 4px solid var(--color-accent);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tool-card.is-ready:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  opacity: 1;
+}
+
+.tool-card.is-coming-soon {
+  background-color: #f3f5f7;
+  color: var(--color-text-muted);
+}
+
+.tool-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.tool-number {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.badge-open {
+  background-color: var(--color-badge-open);
+  color: var(--color-accent);
+}
+
+.badge-wait {
+  background-color: var(--color-badge-wait);
+  color: var(--color-text-muted);
+}
+
+.tool-card-title {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.tool-card.is-coming-soon .tool-card-title {
+  color: var(--color-text-muted);
+}
+
+.tool-card-desc {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.tool-card-link-text {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+/* ==========================================================================
+   7. 書籍ピックアップ枠・共通CTAバナー
+   ========================================================================== */
+.book-pickup-box {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.book-cover-placeholder {
+  width: 180px;
+  aspect-ratio: 1 / 1.414;
+  background: linear-gradient(135deg, var(--color-primary) 0%, #27497a 100%);
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+  text-align: left;
+}
+
+.book-cover-placeholder .cover-sub {
+  font-size: 0.72rem;
+  opacity: 0.85;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 6px;
+}
+
+.book-cover-placeholder .cover-main {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.book-cover-placeholder .cover-author {
+  font-size: 0.75rem;
+  text-align: right;
+  opacity: 0.9;
+}
+
+.book-pickup-content {
+  width: 100%;
+}
+
+.book-pickup-title {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  color: var(--color-primary);
+}
+
+/* 書籍表紙画像用スタイル */
+.book-cover-img {
+  width: 180px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.book-cover-img.is-lp {
+  width: 210px;
+}
+
+/* ==========================================================================
+   8. 運営者プロフィール（index.html）
+   ========================================================================== */
+.profile-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.profile-role {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   9. 書籍特設LP専用パーツ（book.html）
+   ========================================================================== */
+.lp-hero {
+  background-color: var(--color-surface);
+  padding: 40px 0 48px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.lp-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.lp-title {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  color: var(--color-primary);
+  line-height: 1.35;
+}
+
+.lp-subtitle {
+  margin: 0 0 22px;
+  font-size: 0.98rem;
+  color: var(--color-text-muted);
+}
+
+.cta-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.checklist-box {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.checklist li {
+  position: relative;
+  padding-left: 28px;
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+
+.checklist li:last-child {
+  margin-bottom: 0;
+}
+
+.checklist li::before {
+  content: "✔";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.feature-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.feature-item {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.feature-num {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-bottom: 4px;
+}
+
+.feature-title {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  color: var(--color-primary);
+}
+
+.toc-list {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin: 0;
+  list-style: none;
+}
+
+.toc-list li {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.toc-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.toc-chapter {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.toc-name {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.lp-closing-cta {
+  text-align: center;
+  background-color: #eef3f8;
+  border: 1px solid #cfdbe8;
+  border-radius: var(--radius-md);
+  padding: 32px 20px;
+}
+
+/* ==========================================================================
+   10. 個別ツールページ用汎用UIクラス（今後の tools/tool-XX.html で使用）
+   ========================================================================== */
+.tool-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--color-primary);
+}
+
+.form-hint {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: var(--color-text);
+}
+
+.form-input:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.12);
+}
+
+.result-card {
+  background-color: #f4f8fb;
+  border: 1px solid #c9d8e6;
+  border-left: 5px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.result-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 4px 0 10px;
+}
+
+.common-cta-banner {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==========================================================================
+   11. レスポンシブ調整（タブレット・PC画面向け）
+   ========================================================================== */
+@media (min-width: 720px) {
+  .section {
+    padding: 64px 0;
+  }
+
+  .section-title {
+    font-size: 1.75rem;
+  }
+
+  .hero {
+    padding: 64px 0;
+  }
+
+  .hero-title {
+    font-size: 2.1rem;
+  }
+
+  .hero-actions {
+    flex-direction: row;
+  }
+
+  .tool-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .book-pickup-box {
+    flex-direction: row;
+    padding: 32px;
+    gap: 32px;
+  }
+
+  .lp-hero-inner {
+    flex-direction: row;
+    text-align: left;
+    gap: 40px;
+  }
+
+  .feature-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .common-cta-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

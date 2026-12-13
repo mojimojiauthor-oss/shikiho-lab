@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>株主構成・需給バランス診断ツール｜AI時代の四季報・企業分析ラボ</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    :root {
+      --tool-navy: #1b365d;
+      --tool-navy-dark: #102442;
+      --tool-navy-light: #eef3f9;
+      --tool-green: #1e5631;
+      --tool-green-light: #ebf5ee;
+      --tool-amber: #b45309;
+      --tool-border: #d1d5db;
+    }
+
+    .tool-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* パンくず＆ホーム戻りナビ */
+    .tool-breadcrumb {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .breadcrumb-path {
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-path a {
+      color: var(--tool-navy);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .breadcrumb-path a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-back-home {
+      color: var(--tool-navy);
+      background-color: var(--tool-navy-light);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background-color 0.15s;
+    }
+
+    .btn-back-home:hover {
+      background-color: #dce6f3;
+    }
+
+    /* ツールヘッダー */
+    .tool-hero {
+      background: linear-gradient(135deg, var(--tool-navy) 0%, var(--tool-navy-dark) 100%);
+      color: #ffffff;
+      padding: 24px 20px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(16, 36, 66, 0.08);
+    }
+
+    .tool-series-badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f3f4f6;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .tool-hero h1 {
+      font-size: 1.45rem;
+      line-height: 1.35;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #ffffff;
+    }
+
+    .tool-hero p {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* カード共通 */
+    .tool-card {
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 22px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(16, 36, 66, 0.05);
+      border: 1px solid #e5e7eb;
+    }
+
+    .tool-section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--tool-navy);
+      border-left: 4px solid var(--tool-navy);
+      padding-left: 10px;
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    /* サンプル入力バー */
+    .sample-box {
+      background-color: var(--tool-navy-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .sample-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--tool-navy);
+      margin-bottom: 8px;
+    }
+
+    .sample-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn-sample {
+      background-color: #ffffff;
+      color: var(--tool-navy);
+      border: 1px solid #b8c7dc;
+      border-radius: 6px;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .btn-sample:hover,
+    .btn-sample:active {
+      background-color: var(--tool-navy);
+      color: #ffffff;
+      border-color: var(--tool-navy);
+    }
+
+    /* 入力フォーム */
+    .form-group {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+
+    .form-group:last-of-type {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .input-header label {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .badge-req {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--tool-navy);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 12px 54px 12px 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1f2937;
+      border: 1.5px solid var(--tool-border);
+      border-radius: 10px;
+      background-color: #fafafa;
+      -moz-appearance: textfield;
+    }
+
+    .input-wrapper input::-webkit-outer-spin-button,
+    .input-wrapper input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-wrapper input:focus {
+      outline: none;
+      border-color: var(--tool-navy);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #4b5563;
+      pointer-events: none;
+    }
+
+    .guide-hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #4b5563;
+      background-color: #f9fafb;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border-left: 3px solid #9ca3af;
+      line-height: 1.5;
+    }
+
+    .ratio-checker {
+      font-size: 0.82rem;
+      color: #4b5563;
+      background-color: #f3f4f6;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ratio-checker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ratio-checker-row strong {
+      color: var(--tool-navy);
+    }
+
+    .ratio-warn {
+      color: var(--tool-amber);
+      font-weight: 700;
+      font-size: 0.78rem;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-analyze {
+      flex: 1;
+      background: linear-gradient(135deg, var(--tool-green) 0%, #143d22 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30, 86, 49, 0.25);
+    }
+
+    .btn-analyze:hover {
+      opacity: 0.94;
+    }
+
+    .btn-reset {
+      background-color: #ffffff;
+      color: #4b5563;
+      border: 1.5px solid var(--tool-border);
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 診断結果エリア */
+    #resultArea {
+      display: none;
+      border: 2px solid var(--tool-navy);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--tool-green);
+      background-color: var(--tool-green-light);
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .result-type-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--tool-navy);
+      line-height: 1.35;
+      margin: 0 0 6px;
+    }
+
+    .result-subcatch {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #4b5563;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      margin: 0 0 16px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background-color: var(--tool-navy-light);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .metric-box-label {
+      font-size: 0.75rem;
+      color: #4b5563;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .metric-box-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--tool-navy);
+    }
+
+    .metric-box-sub {
+      font-size: 0.72rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    /* バランスバー */
+    .bar-section {
+      margin-bottom: 18px;
+    }
+
+    .bar-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 22px;
+      width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #e5e7eb;
+      margin-bottom: 8px;
+    }
+
+    .bar-seg-tokutei { background-color: #1b365d; transition: width 0.35s ease; }
+    .bar-seg-foreign { background-color: #15803d; transition: width 0.35s ease; }
+    .bar-seg-trust   { background-color: #4ade80; transition: width 0.35s ease; }
+    .bar-seg-fudo    { background-color: #d97706; transition: width 0.35s ease; }
+    .bar-seg-other   { background-color: #9ca3af; transition: width 0.35s ease; }
+
+    .bar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 0.74rem;
+      color: #4b5563;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .analysis-block {
+      margin-bottom: 18px;
+    }
+
+    .analysis-block h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--tool-navy);
+      margin: 0 0 8px;
+    }
+
+    .analysis-text {
+      font-size: 0.92rem;
+      color: #1f2937;
+      line-height: 1.8;
+      background-color: #f9fafb;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .next-points {
+      list-style: none;
+      background-color: var(--tool-green-light);
+      padding: 14px 14px 14px 16px;
+      border-radius: 10px;
+      border-left: 4px solid var(--tool-green);
+      margin: 0;
+    }
+
+    .next-points li {
+      font-size: 0.88rem;
+      color: #1f2937;
+      margin-bottom: 10px;
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .next-points li:last-child {
+      margin-bottom: 0;
+    }
+
+    .next-points li::before {
+      content: "✔";
+      position: absolute;
+      left: 0;
+      color: var(--tool-green);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .share-area {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-x-share {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background-color: #0f1419;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 10px;
+    }
+
+    .btn-x-share:hover {
+      opacity: 0.88;
+    }
+
+    @media (max-width: 480px) {
+      .tool-hero h1 { font-size: 1.28rem; }
+      .sample-buttons { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- common.js が描画するサイト共通ヘッダー（index.html・book.htmlへの導線含む） -->
+  <div id="common-header"></div>
+
+  <div class="tool-wrapper">
+    <!-- パンくず＆ホーム戻り導線 -->
+    <nav class="tool-breadcrumb" aria-label="パンくずリスト">
+      <div class="breadcrumb-path">
+        <a href="../index.html">ホーム</a>
+        <span>›</span>
+        <span>株主構成・需給バランス診断ツール</span>
+      </div>
+      <a href="../index.html" class="btn-back-home">← ホームへ</a>
+    </nav>
+
+    <!-- ツールヒーロー -->
+    <section class="tool-hero">
+      <div class="tool-series-badge">四季報レベルアップ講座 連動ツール｜No.01〜05</div>
+      <h1>銘柄の「動きのクセ」丸わかり診断</h1>
+      <p>4つの数字を入れるだけ！値動きの軽さ・プロの参入余地・資本政策の思惑をチェック。</p>
+    </section>
+
+    <!-- 入力フォームエリア -->
+    <main class="tool-card">
+      <h2 class="tool-section-title">四季報の【株式】欄の数値をそのまま入力</h2>
+
+      <div class="sample-box">
+        <div class="sample-label">💡 手元に四季報がない方はこちら（サンプル値を自動入力）</div>
+        <div class="sample-buttons">
+          <button type="button" class="btn-sample" data-sample="small">サンプル①<br>小型・需給軽め型</button>
+          <button type="button" class="btn-sample" data-sample="large">サンプル②<br>大型・機関主導型</button>
+          <button type="button" class="btn-sample" data-sample="parent">サンプル③<br>特定株集中型</button>
+        </div>
+      </div>
+
+      <form id="diagnosisForm" onsubmit="return false;" novalidate>
+        <div class="form-group">
+          <div class="input-header">
+            <label for="marketCap">1. 時価総額</label>
+            <span class="badge-req">必須</span>
+          </div>
+          <div class="input-wrapper">
+            <input type="number" id="marketCap" step="0.1" min="0.1" placeholder="例: 185" inputmode="decimal" />
+            <span class="input-unit">億円</span>
+          </div>
+          <div class="guide-hint">
+            <strong>参照場所：</strong>四季報ページ右上【株式】欄の「時価総額」を億円単位でそのまま入力します（例：185億円 → 185）。
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-header">
+            <label for="floatingRatio">2. 浮動株比率</label>
+            <span class="badge-req">必須</span>
+          </div>
+          <div class="input-wrapper">
+            <input type="number" id="floatingRatio" step="0.1" min="0" max="100" placeholder="例: 12.5" inputmode="decimal" />
+            <span class="input-unit">%</span>
+          </div>
+          <div class="guide-hint">
+            <strong>参照場所：</strong>四季報【株式】欄の「&lt;浮動株&gt;」の%をそのまま入力します。
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-header">
+            <label for="specialRatio">3. 特定株比率</label>
+            <span class="badge-req">必須</span>
+          </div>
+          <div class="input-wrapper">
+            <input type="number" id="specialRatio" step="0.1" min="0" max="100" placeholder="例: 42.0" inputmode="decimal" />
+            <span class="input-unit">%</span>
+          </div>
+          <div class="guide-hint">
+            <strong>参照場所：</strong>四季報【株式】欄の「&lt;特定株&gt;」の%をそのまま入力します。
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-header">
+            <label for="foreignRatio">4. 外国人持ち株比率</label>
+            <span class="badge-req">必須</span>
+          </div>
+          <div class="input-wrapper">
+            <input type="number" id="foreignRatio" step="0.1" min="0" max="100" placeholder="例: 5.2" inputmode="decimal" />
+            <span class="input-unit">%</span>
+          </div>
+          <div class="guide-hint">
+            <strong>参照場所：</strong>四季報【株式】欄の「&lt;外国&gt;」の%をそのまま入力します（0.0%の場合は「0」と入力）。
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-header">
+            <label for="trustRatio">5. 投信持ち株比率</label>
+            <span class="badge-req">必須</span>
+          </div>
+          <div class="input-wrapper">
+            <input type="number" id="trustRatio" step="0.1" min="0" max="100" placeholder="例: 3.2" inputmode="decimal" />
+            <span class="input-unit">%</span>
+          </div>
+          <div class="guide-hint">
+            <strong>参照場所：</strong>四季報【株式】欄の「&lt;投信&gt;」の%をそのまま入力します（外国＋投信の合算はツール側で自動計算します）。
+          </div>
+        </div>
+
+        <div class="ratio-checker">
+          <div class="ratio-checker-row">
+            <span>外国人＋投信 合計（自動計算）：</span>
+            <strong id="instSumDisplay">0.0%</strong>
+          </div>
+          <div class="ratio-checker-row">
+            <span>4つの比率の合計（目安）：</span>
+            <strong id="ratioSumDisplay">0.0%</strong>
+          </div>
+          <div id="ratioWarn" class="ratio-warn">※合計が100%を大きく超えています。入力桁数をご確認ください（四季報の集計仕様上、100%を数%超える場合はそのまま診断可能です）。</div>
+        </div>
+
+        <div id="errorMsg" class="error-msg"></div>
+
+        <div class="action-row">
+          <button type="button" id="analyzeBtn" class="btn-analyze">診断する（分析結果を表示）</button>
+          <button type="button" id="resetBtn" class="btn-reset">クリア</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- 診断結果エリア -->
+    <section id="resultArea" class="tool-card" aria-live="polite">
+      <div class="result-header-tag">診断結果レポート</div>
+      <h2 id="resTypeTitle" class="result-type-title"></h2>
+      <p id="resSubcatch" class="result-subcatch"></p>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-box-label">浮動株時価総額（推定）</div>
+          <div id="resFloatCap" class="metric-box-value">-</div>
+          <div id="resFloatNote" class="metric-box-sub">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-box-label">機関投資家サイズ判定</div>
+          <div id="resCapStage" class="metric-box-value">-</div>
+          <div id="resInstNote" class="metric-box-sub">-</div>
+        </div>
+      </div>
+
+      <div class="bar-section">
+        <div class="bar-title">
+          <span>株主構成バランス（イメージ）</span>
+          <span id="barCaption" style="font-weight:400; color:#6b7280;"></span>
+        </div>
+        <div class="stacked-bar">
+          <div id="barTokutei" class="bar-seg-tokutei" style="width:0%"></div>
+          <div id="barForeign" class="bar-seg-foreign" style="width:0%"></div>
+          <div id="barTrust" class="bar-seg-trust" style="width:0%"></div>
+          <div id="barFudo" class="bar-seg-fudo" style="width:0%"></div>
+          <div id="barOther" class="bar-seg-other" style="width:0%"></div>
+        </div>
+        <div class="bar-legend">
+          <span class="legend-item"><i class="dot" style="background:#1b365d"></i>特定株 <span id="legTokutei">0%</span></span>
+          <span class="legend-item"><i class="dot" style="background:#15803d"></i>外国 <span id="legForeign">0%</span></span>
+          <span class="legend-item"><i class="dot" style="background:#4ade80"></i>投信 <span id="legTrust">0%</span></span>
+          <span class="legend-item"><i class="dot" style="background:#d97706"></i>浮動株 <span id="legFudo">0%</span></span>
+          <span class="legend-item"><i class="dot" style="background:#9ca3af"></i>その他事業法人等</span>
+        </div>
+      </div>
+
+      <div class="analysis-block">
+        <h3>📊 なぜこの判定になるのか（需給の読み解き方）</h3>
+        <div id="resAnalysisText" class="analysis-text"></div>
+      </div>
+
+      <div class="analysis-block">
+        <h3>🔍 次にチェックすべき3つの視点</h3>
+        <ul id="resNextPoints" class="next-points"></ul>
+      </div>
+
+      <div class="share-area">
+        <a id="xShareBtn" class="btn-x-share" href="#" target="_blank" rel="noopener noreferrer">
+          <span>𝕏 診断結果をポストして共有する</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- common.js が描画する共通書籍CTAバナー（../book.html への遷移ボタン含む） -->
+    <div id="common-book-cta"></div>
+  </div>
+
+  <!-- common.js が描画するサイト共通フッター（免責事項・index.html・book.htmlリンク含む） -->
+  <div id="common-footer"></div>
+
+  <!-- 共通パーツスクリプト -->
+  <script src="../js/common.js"></script>
+
+  <!-- ツール固有ロジック -->
+  <script>
+    (function () {
+      "use strict";
+
+      const SAMPLES = {
+        small: { marketCap: 145, floatingRatio: 11.2, specialRatio: 44.5, foreignRatio: 3.1, trustRatio: 1.7 },
+        large: { marketCap: 2400, floatingRatio: 24.0, specialRatio: 26.5, foreignRatio: 28.4, trustRatio: 9.8 },
+        parent: { marketCap: 320, floatingRatio: 8.5, specialRatio: 64.0, foreignRatio: 4.2, trustRatio: 1.9 }
+      };
+
+      const PATTERNS = {
+        TYPE_A: {
+          title: "特定株集中・資本政策思惑型（親子上場・MBO候補タイプ）",
+          subcatch: "市場に出回る株が極めて少なく、大株主の動向や資本政策が焦点になりやすい株主構成です。",
+          analysis: "特定株比率が55%を超え、かつ浮動株比率が15%未満に抑えられているため、発行済株式の大部分が親会社や創業家などの安定株主にロックされています。日常的に市場で売買される株数が非常に少ないため、ひとたびまとまった買い需要が発生すると需給が急速に引き締まる傾向があります。また、中級者以上の投資家はこうした銘柄を見る際、東証の上場維持基準（流通株式比率など）への対応や、親会社による完全子会社化（TOB）、経営陣によるMBOといった資本政策の思惑が働きやすい構造かどうかに注目します。一方で、普段の出来高が細りやすく、大口資金の参入にはハードルがある点も特徴です。",
+          points: [
+            "<strong>大株主欄の筆頭株主：</strong>親会社（上場企業）や創業家の資産管理会社が過半数を握っていないか確認してみましょう。",
+            "<strong>PBR（株価純資産倍率）と現金同等物：</strong>解散価値割れの状態や潤沢な手元資金がある場合、資本効率改善へのプレッシャーが意識されやすくなります。",
+            "<strong>日々の出来高（流動性）：</strong>自分が想定している投資金額に対して、日々の売買代金が極端に少なすぎないか確認しておくと安心です。"
+          ]
+        },
+        TYPE_B: {
+          title: "小型・超軽量需給型（材料反応・ボラティリティ重視タイプ）",
+          subcatch: "時価総額がコンパクトで浮動株も少なく、需給の軽さが際立つ株主構成です。",
+          analysis: "時価総額が300億円未満で、さらに市場に流通している浮動株比率が15%を下回っているため、「浮動株時価総額」が非常に小さい状態です。機関投資家は流動性の制約からこうしたサイズの銘柄をすぐには買いにくいため、値動きの主役は個人投資家になる傾向があります。市場に浮いている株が少ない分、好決算や新規事業などの材料が出た際には売り物が枯れやすく、株価が軽く反応するケースが少なくありません。ただし、その裏返しとして、地合いが悪化した際や失望売りが出た際には買い手が少なくなり、上下ともに値幅（ボラティリティ）が大きくなりやすい点には冷静な目線が必要です。",
+          points: [
+            "<strong>信用倍率と貸借残（日証金など）：</strong>浮動株が少ない銘柄では、信用買い残の積み上がりが将来の戻り売り圧力になりやすいため需給の偏りを確認します。",
+            "<strong>業績の変化率（売上・営業利益の伸び）：</strong>需給の軽さに業績成長が伴うことで、将来的に機関投資家の調査対象へステップアップする可能性が見えてきます。",
+            "<strong>大株主の売却動向：</strong>創業家やベンチャーキャピタル（VC）など、まとまった株を市場に放出する可能性のある大株主がいないか確認しましょう。"
+          ]
+        },
+        TYPE_C: {
+          title: "機関参入・ステージ変化期待型（300億〜1,000億円の壁突破タイプ）",
+          subcatch: "機関投資家のレーダーに入り始め、株主構成の質が変化しつつある成長ステージです。",
+          analysis: "株式市場には、機関投資家が投資対象として検討し始める「時価総額300億円の壁」や、より大きなファンドが参入する「1,000億円の壁」と呼ばれる目安が存在します。このバランスに該当する企業は、まさにその境界線付近に位置しており、すでに外国人投資家や国内投信が一定割合（合計10〜30%程度）組み入れを始めている状態です。個人投資家中心だった銘柄にプロの資金が流入し始めると、決算の質やガバナンスに対する評価軸が一段引き上がります。時価総額の拡大に伴って機関投資家の保有比率がさらに高まっていく過程では、中長期的な需給の下支え要因として意識されることがあります。",
+          points: [
+            "<strong>前号四季報からの比率変化：</strong>外国人・投信の持ち株比率が前回発売の四季報から増加傾向にあるかを追うと、プロの資金流入の勢いが掴めます。",
+            "<strong>ROE（自己資本利益率）と営業利益率：</strong>機関投資家は資本効率と収益性を重視するため、これらの指標が高い水準を維持できているか確認しましょう。",
+            "<strong>浮動株の厚み：</strong>機関投資家がまとまった金額を売買できるだけの流動性が確保されているかも重要なチェックポイントです。"
+          ]
+        },
+        TYPE_D: {
+          title: "大型・機関投資家主導型（グローバル資金・指数連動タイプ）",
+          subcatch: "豊富な流動性を持ち、国内外の機関投資家の売買が株価を動かす王道の株主構成です。",
+          analysis: "時価総額が1,000億円を超え、外国人持ち株比率と投信持ち株比率の合計が25%以上に達しているため、株価形成の主導権は国内外の機関投資家が握っています。流動性が極めて高く、大口資金でもスムーズに売買できるため、海外の年金基金やインデックスファンドなどの資金も入りやすい環境です。このタイプの銘柄は、短期的な需給の歪みよりも、四半期ごとの業績進捗、来期の業績ガイダンス、さらには金利や為替といったマクロ経済環境に対して論理的かつシビアに反応する傾向があります。個人投資家にとっては、機関投資家がどの指標に注目しているかを意識して分析することが有効になります。",
+          points: [
+            "<strong>コンセンサス予想（市場予想）との比較：</strong>機関投資家は会社計画だけでなくアナリスト予想との乖離に敏感なため、業績の上振れ・下振れ余地を確認します。",
+            "<strong>株主還元方針（配当性向・自社株買い）：</strong>海外機関投資家は資本コストへの意識が高いため、積極的な還元姿勢や中長期経営計画の内容が評価の鍵になります。",
+            "<strong>為替感応度や海外売上高比率：</strong>グローバル資金が動く銘柄では、外部環境の変化が業績に与える影響度を把握しておくことが役立ちます。"
+          ]
+        },
+        TYPE_E: {
+          title: "中小型・個人主導＆開拓余地型（機関未開拓・発掘待ちタイプ）",
+          subcatch: "機関投資家の保有がまだ少なく、個人投資家中心の落ち着いた需給を持つ構成です。",
+          analysis: "時価総額が500億円未満で、外国人や投信の保有比率の合計が10%未満にとどまっているため、機関投資家の調査や組み入れがまだ本格化していない「未開拓」の状態といえます。浮動株がある程度市場に流通しているため、極端な品薄による乱高下は起きにくい一方、出来高が落ち着いている時期は株価が材料難で横ばいになりやすい側面もあります。中級者以上の投資家は、こうした銘柄の中から「業績は着実に伸びているのに、時価総額がまだ小さいために機関投資家が買えていない企業」を探し出し、将来的な時価総額拡大に伴う機関資金の流入（評価の修正）というシナリオを検討することがあります。",
+          points: [
+            "<strong>売上高の伸び率と最高益更新の有無：</strong>機関投資家の注目を引くためには、まずトップライン（売上）の継続的な成長が欠かせません。",
+            "<strong>IRの積極性（決算説明資料の有無など）：</strong>個人投資家やアナリスト向けの情報開示に積極的な企業は、市場からの認知が広がりやすい傾向があります。",
+            "<strong>配当利回りや株主優待の充実度：</strong>個人投資家が主役の銘柄では、インカムゲインや優待制度が下値支持の要因として機能することがあります。"
+          ]
+        },
+        TYPE_F: {
+          title: "バランス型・安定株主構成タイプ（標準的な需給構造）",
+          subcatch: "特定株・浮動株・機関比率の偏りが少なく、業績が素直に反映されやすい株主構成です。",
+          analysis: "特定株による極端な囲い込みや、極端な浮動株不足・機関投資家の偏重が見られない、バランスの取れた株主構成です。経営陣や取引先などの安定株主が一定の土台を固めつつ、市場での売買に必要な浮動株や機関投資家の資金も適度に存在しています。需給の特殊なクセによる急激な値動きよりも、本業の収益力や財務の健全性、業績のトレンドといったファンダメンタルズが比較的素直に株価へ反映されやすい土壌といえます。銘柄分析においては、株主構成の歪みを探すよりも、業績の持続性や競合優位性の分析に軸足を置くのが王道のアプローチになります。",
+          points: [
+            "<strong>売上高営業利益率とROE：</strong>株主構成に大きな偏りがない分、本業の「稼ぐ力」の差がそのまま評価の差につながりやすくなります。",
+            "<strong>営業キャッシュフローと利益剰余金：</strong>安定した株主基盤のもとで、稼いだ利益がしっかり現金として積み上がっているかを確認しましょう。",
+            "<strong>前号比の業績修正矢印や記事見出し：</strong>四季報記者の取材コメントや業績予想の変化など、事業そのものの変化点に注目するのが効果的です。"
+          ]
+        }
+      };
+
+      function updateRatioSum() {
+        const f = parseFloat(document.getElementById("floatingRatio").value) || 0;
+        const s = parseFloat(document.getElementById("specialRatio").value) || 0;
+        const fr = parseFloat(document.getElementById("foreignRatio").value) || 0;
+        const tr = parseFloat(document.getElementById("trustRatio").value) || 0;
+
+        const instSum = fr + tr;
+        const totalSum = f + s + instSum;
+
+        document.getElementById("instSumDisplay").textContent = instSum.toFixed(1) + "%";
+        document.getElementById("ratioSumDisplay").textContent = totalSum.toFixed(1) + "%";
+        document.getElementById("ratioWarn").style.display = totalSum > 115 ? "block" : "none";
+      }
+
+      function applySample(key) {
+        const data = SAMPLES[key];
+        if (!data) return;
+        document.getElementById("marketCap").value = data.marketCap;
+        document.getElementById("floatingRatio").value = data.floatingRatio;
+        document.getElementById("specialRatio").value = data.specialRatio;
+        document.getElementById("foreignRatio").value = data.foreignRatio;
+        document.getElementById("trustRatio").value = data.trustRatio;
+        document.getElementById("errorMsg").style.display = "none";
+        updateRatioSum();
+      }
+
+      function resetForm() {
+        document.getElementById("diagnosisForm").reset();
+        document.getElementById("errorMsg").style.display = "none";
+        document.getElementById("resultArea").style.display = "none";
+        updateRatioSum();
+      }
+
+      function evaluateType(cap, fudo, tokutei, kikan) {
+        if (tokutei >= 55 && fudo < 15) return "TYPE_A";
+        if (cap < 300 && fudo < 15) return "TYPE_B";
+        if (cap >= 250 && cap <= 1200 && kikan >= 10 && kikan <= 30) return "TYPE_C";
+        if (cap >= 1000 && kikan >= 25) return "TYPE_D";
+        if (cap < 500 && kikan < 10) return "TYPE_E";
+        return "TYPE_F";
+      }
+
+      function runDiagnosis() {
+        try {
+          const errorEl = document.getElementById("errorMsg");
+          const cap = parseFloat(document.getElementById("marketCap").value);
+          const fudo = parseFloat(document.getElementById("floatingRatio").value);
+          const tokutei = parseFloat(document.getElementById("specialRatio").value);
+          const foreign = parseFloat(document.getElementById("foreignRatio").value);
+          const trust = parseFloat(document.getElementById("trustRatio").value);
+
+          if (
+            isNaN(cap) || cap <= 0 ||
+            isNaN(fudo) || fudo < 0 || fudo > 100 ||
+            isNaN(tokutei) || tokutei < 0 || tokutei > 100 ||
+            isNaN(foreign) || foreign < 0 || foreign > 100 ||
+            isNaN(trust) || trust < 0 || trust > 100
+          ) {
+            errorEl.textContent = "5つの項目すべてに正しい数値を入力してください（時価総額は0より大きい値、各比率は0〜100%）。";
+            errorEl.style.display = "block";
+            return;
+          }
+          errorEl.style.display = "none";
+
+          const kikan = foreign + trust;
+          const typeKey = evaluateType(cap, fudo, tokutei, kikan);
+          const result = PATTERNS[typeKey];
+
+          const floatCap = cap * (fudo / 100);
+          document.getElementById("resFloatCap").textContent = floatCap.toFixed(1) + " 億円";
+          document.getElementById("resFloatNote").textContent =
+            floatCap < 30 ? "流通規模が小さく値動き軽め" :
+            floatCap < 150 ? "中程度の流動性" : "大口売買も可能な厚み";
+
+          let stageLabel = "300億円未満（個人主体ゾーン）";
+          if (cap >= 1000) stageLabel = "1,000億円超（大型・機関ゾーン）";
+          else if (cap >= 300) stageLabel = "300億〜1,000億円（機関参入圏）";
+
+          document.getElementById("resCapStage").textContent = stageLabel;
+          document.getElementById("resInstNote").textContent =
+            `外国＋投信：${kikan.toFixed(1)}%（外国${foreign.toFixed(1)}%＋投信${trust.toFixed(1)}%）`;
+
+          document.getElementById("resTypeTitle").textContent = result.title;
+          document.getElementById("resSubcatch").textContent = result.subcatch;
+          document.getElementById("resAnalysisText").textContent = result.analysis;
+
+          const ul = document.getElementById("resNextPoints");
+          ul.innerHTML = "";
+          result.points.forEach(function (pt) {
+            const li = document.createElement("li");
+            li.innerHTML = pt;
+            ul.appendChild(li);
+          });
+
+          const total = tokutei + foreign + trust + fudo;
+          let wTokutei = tokutei, wForeign = foreign, wTrust = trust, wFudo = fudo, wOther = 0;
+          if (total <= 100) {
+            wOther = 100 - total;
+            document.getElementById("barCaption").textContent = "全体＝100%基準";
+          } else {
+            wTokutei = (tokutei / total) * 100;
+            wForeign = (foreign / total) * 100;
+            wTrust = (trust / total) * 100;
+            wFudo = (fudo / total) * 100;
+            document.getElementById("barCaption").textContent = "※重複分を按分表示";
+          }
+
+          document.getElementById("barTokutei").style.width = wTokutei + "%";
+          document.getElementById("barForeign").style.width = wForeign + "%";
+          document.getElementById("barTrust").style.width = wTrust + "%";
+          document.getElementById("barFudo").style.width = wFudo + "%";
+          document.getElementById("barOther").style.width = wOther + "%";
+
+          document.getElementById("legTokutei").textContent = tokutei.toFixed(1) + "%";
+          document.getElementById("legForeign").textContent = foreign.toFixed(1) + "%";
+          document.getElementById("legTrust").textContent = trust.toFixed(1) + "%";
+          document.getElementById("legFudo").textContent = fudo.toFixed(1) + "%";
+
+          const pageUrl = window.location.href;
+          const shareText = `【株主構成・需給バランス診断】\n気になる銘柄の四季報データを診断したところ…\n\n▶ 判定結果：${result.title}\n\n単一指標ではなく複数指標の掛け合わせで「需給のクセ」が見えてきます。\n#四季報レベルアップ講座\n`;
+          const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`;
+          document.getElementById("xShareBtn").href = xUrl;
+
+          const resultArea = document.getElementById("resultArea");
+          resultArea.style.display = "block";
+          resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+          console.error(err);
+          const errorEl = document.getElementById("errorMsg");
+          errorEl.textContent = "計算処理中にエラーが発生しました。入力値をご確認ください。";
+          errorEl.style.display = "block";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        ["marketCap", "floatingRatio", "specialRatio", "foreignRatio", "trustRatio"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("input", updateRatioSum);
+        });
+
+        document.querySelectorAll(".btn-sample").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            applySample(btn.getAttribute("data-sample"));
+          });
+        });
+
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        if (analyzeBtn) analyzeBtn.addEventListener("click", runDiagnosis);
+
+        const resetBtn = document.getElementById("resetBtn");
+        if (resetBtn) resetBtn.addEventListener("click", resetForm);
+      });
+    })();
+  </script>
+</body>
+</html>
